@@ -27,7 +27,9 @@ function showFeedback(message, isError = false) {
 function renderTranscript() {
   const text = transcriptParts.join(" ").trim();
   liveTranscript.textContent = text || "";
-  if (!text) liveTranscript.innerHTML = '<span class="placeholder">Your spoken words will appear here…</span>';
+  if (!text)
+    liveTranscript.innerHTML =
+      '<span class="placeholder">Your spoken words will appear here…</span>';
   saveButton.disabled = !text || isRecording;
   clearButton.disabled = !text && !isRecording;
 }
@@ -40,16 +42,18 @@ function makeRecorder() {
   const recorder = new MediaRecorder(window.activeStream, { mimeType });
   currentRecorder = recorder;
   const chunks = [];
-  recorder.ondataavailable = event => {
+  recorder.ondataavailable = (event) => {
     if (event.data && event.data.size > 0) chunks.push(event.data);
   };
   recorder.onstop = () => {
     const blob = new Blob(chunks, { type: mimeType });
     if (blob.size > 0) {
-      pendingUploads = pendingUploads.then(() => uploadSegment(blob)).catch(err => {
-        console.error(err);
-        showFeedback("A segment could not be transcribed. You can continue recording.", true);
-      });
+      pendingUploads = pendingUploads
+        .then(() => uploadSegment(blob))
+        .catch((err) => {
+          console.error("Segment transcription error:", err);
+          showFeedback("Transcription error: " + err.message, true);
+        });
     }
     if (isRecording) makeRecorder();
   };
@@ -62,9 +66,16 @@ function makeRecorder() {
 async function uploadSegment(blob) {
   const form = new FormData();
   form.append("audio", blob, "speech.webm");
-  const response = await fetch("/api/transcribe", { method: "POST", body: form });
+  const response = await fetch("/api/transcribe", {
+    method: "POST",
+    body: form,
+  });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "Transcription failed");
+  if (!response.ok) {
+    throw new Error(
+      data.detail || data.error || `Server error: ${response.status}`,
+    );
+  }
   if (data.text) {
     transcriptParts.push(data.text);
     renderTranscript();
@@ -79,19 +90,26 @@ async function uploadSegment(blob) {
 
 async function startRecording() {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    showFeedback("Your browser does not support microphone recording. Try the latest Chrome or Edge.", true);
+    showFeedback(
+      "Your browser does not support microphone recording. Try the latest Chrome or Edge.",
+      true,
+    );
     return;
   }
   try {
-    window.activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    window.activeStream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+    });
     transcriptParts = [];
     detectedLanguages = [];
     renderTranscript();
     isRecording = true;
-    recordButton.innerHTML = '<span class="record-icon">■</span> Stop recording';
+    recordButton.innerHTML =
+      '<span class="record-icon">■</span> Stop recording';
     recordButton.classList.add("stop");
     recordingStatus.textContent = "Listening to your voice…";
-    recordingHint.textContent = "Speak clearly. Your text will appear as segments are processed.";
+    recordingHint.textContent =
+      "Speak clearly. Your text will appear as segments are processed.";
     recordingTag.textContent = "RECORDING";
     recordingTag.classList.add("recording");
     micHalo.classList.add("active");
@@ -108,16 +126,18 @@ async function stopRecording() {
   clearTimeout(segmentTimer);
   let finalSegmentStopped = Promise.resolve();
   if (currentRecorder && currentRecorder.state === "recording") {
-    finalSegmentStopped = new Promise(resolve => {
+    finalSegmentStopped = new Promise((resolve) => {
       currentRecorder.addEventListener("stop", resolve, { once: true });
       currentRecorder.stop();
     });
   }
-  if (window.activeStream) window.activeStream.getTracks().forEach(track => track.stop());
+  if (window.activeStream)
+    window.activeStream.getTracks().forEach((track) => track.stop());
   recordButton.innerHTML = '<span class="record-icon">●</span> Start recording';
   recordButton.classList.remove("stop");
   recordingStatus.textContent = "Finishing transcription…";
-  recordingHint.textContent = "Please wait while the last audio segment is processed.";
+  recordingHint.textContent =
+    "Please wait while the last audio segment is processed.";
   recordingTag.textContent = "PROCESSING";
   recordingTag.classList.remove("recording");
   micHalo.classList.remove("active");
@@ -130,7 +150,9 @@ async function stopRecording() {
   showFeedback("Recording stopped. Review your text, then save it.");
 }
 
-recordButton.addEventListener("click", () => isRecording ? stopRecording() : startRecording());
+recordButton.addEventListener("click", () =>
+  isRecording ? stopRecording() : startRecording(),
+);
 
 clearButton.addEventListener("click", () => {
   if (isRecording) return;
@@ -150,10 +172,15 @@ saveButton.addEventListener("click", async () => {
     const response = await fetch("/api/transcriptions", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, content, language: [...new Set(detectedLanguages)].join(", ") || "auto" })
+      body: JSON.stringify({
+        title,
+        content,
+        language: [...new Set(detectedLanguages)].join(", ") || "auto",
+      }),
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Could not save transcription");
+    if (!response.ok)
+      throw new Error(data.error || "Could not save transcription");
     showFeedback("Transcription saved successfully.");
     await loadHistory();
   } catch (error) {
@@ -163,9 +190,17 @@ saveButton.addEventListener("click", async () => {
 });
 
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
-  }[char]));
+  return String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[char],
+  );
 }
 
 function formatDate(value) {
@@ -178,14 +213,17 @@ async function loadHistory() {
     const response = await fetch("/api/transcriptions");
     const records = await response.json();
     const query = document.getElementById("searchInput").value.toLowerCase();
-    const filtered = records.filter(row =>
-      (row.title + " " + row.content).toLowerCase().includes(query)
+    const filtered = records.filter((row) =>
+      (row.title + " " + row.content).toLowerCase().includes(query),
     );
     if (!filtered.length) {
-      historyList.innerHTML = '<div class="empty-state">No saved transcriptions found.</div>';
+      historyList.innerHTML =
+        '<div class="empty-state">No saved transcriptions found.</div>';
       return;
     }
-    historyList.innerHTML = filtered.map(row => `
+    historyList.innerHTML = filtered
+      .map(
+        (row) => `
       <article class="history-item">
         <div class="history-symbol">▤</div>
         <div class="history-info">
@@ -197,25 +235,30 @@ async function loadHistory() {
           <button class="text-action" data-action="edit" data-id="${row.id}">Edit</button>
           <button class="text-action" data-action="delete" data-id="${row.id}">Delete</button>
         </div>
-      </article>`).join("");
+      </article>`,
+      )
+      .join("");
   } catch (error) {
-    historyList.innerHTML = '<div class="empty-state">Could not load history. Check the server.</div>';
+    historyList.innerHTML =
+      '<div class="empty-state">Could not load history. Check the server.</div>';
   }
 }
 
-historyList.addEventListener("click", async event => {
+historyList.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
   const id = button.dataset.id;
   if (button.dataset.action === "delete") {
     if (!confirm("Delete this transcription permanently?")) return;
-    const response = await fetch(`/api/transcriptions/${id}`, { method: "DELETE" });
+    const response = await fetch(`/api/transcriptions/${id}`, {
+      method: "DELETE",
+    });
     if (response.ok) loadHistory();
     else alert("Could not delete this transcription.");
   } else {
     const response = await fetch("/api/transcriptions");
     const records = await response.json();
-    const record = records.find(item => String(item.id) === String(id));
+    const record = records.find((item) => String(item.id) === String(id));
     if (!record) return;
     activeEditId = id;
     document.getElementById("editTitle").value = record.title;
@@ -239,11 +282,12 @@ document.getElementById("updateButton").addEventListener("click", async () => {
   const response = await fetch(`/api/transcriptions/${activeEditId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, content })
+    body: JSON.stringify({ title, content }),
   });
   const data = await response.json();
   if (!response.ok) {
-    document.getElementById("editFeedback").textContent = data.error || "Update failed.";
+    document.getElementById("editFeedback").textContent =
+      data.error || "Update failed.";
     return;
   }
   await closeEditModal();
