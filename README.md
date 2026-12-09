@@ -29,6 +29,7 @@ A Flask web application for multilingual speech transcription, transcription his
 ### Install FFmpeg
 
 Windows:
+
 1. Install FFmpeg using a trusted Windows package manager or the official FFmpeg build instructions.
 2. Add the folder containing `ffmpeg.exe` to your Windows PATH.
 3. Open a new terminal and run `ffmpeg -version` to verify.
@@ -50,6 +51,7 @@ python app.py
 Open http://127.0.0.1:5000
 
 If PowerShell blocks activation, run:
+
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
@@ -69,12 +71,14 @@ python app.py
 The default model is `small` and runs on CPU using int8 quantization. The first transcription can take longer because the model is downloaded and loaded.
 
 PowerShell:
+
 ```powershell
 $env:WHISPER_MODEL="base"
 python app.py
 ```
 
 Linux/macOS:
+
 ```bash
 WHISPER_MODEL=base python app.py
 ```
@@ -89,15 +93,15 @@ The model detects a language for each segment. Code-switching between Hindi and 
 
 ## API routes
 
-| Method | Route | Purpose |
-|---|---|---|
-| GET | `/` | Dashboard |
-| GET | `/api/health` | Health check |
-| POST | `/api/transcribe` | Transcribe uploaded audio segment |
-| GET | `/api/transcriptions` | List saved records |
-| POST | `/api/transcriptions` | Create a saved record |
-| PUT | `/api/transcriptions/<id>` | Update a saved record |
-| DELETE | `/api/transcriptions/<id>` | Delete a saved record |
+| Method | Route                      | Purpose                           |
+| ------ | -------------------------- | --------------------------------- |
+| GET    | `/`                        | Dashboard                         |
+| GET    | `/api/health`              | Health check                      |
+| POST   | `/api/transcribe`          | Transcribe uploaded audio segment |
+| GET    | `/api/transcriptions`      | List saved records                |
+| POST   | `/api/transcriptions`      | Create a saved record             |
+| PUT    | `/api/transcriptions/<id>` | Update a saved record             |
+| DELETE | `/api/transcriptions/<id>` | Delete a saved record             |
 
 ## Database
 
@@ -116,3 +120,33 @@ SQLite is a relational database. The app automatically creates `transcriptions.d
 ## Important limitations
 
 This is a working starter project, not a production-ready service. The browser uploads separate five-second recordings. This gives periodic transcript updates, but it is not continuous low-latency streaming. Recognition quality depends on the Whisper model, microphone, accent, noise, and language switching. Validate the assignment's Hindi-English requirement with test recordings before submission.
+
+## Live Deployment
+
+**Live Application:** https://ai-speech-to-text-l0vd.onrender.com
+
+**GitHub Repository:** https://github.com/Akashr18075/ai-speech-to-text
+
+### Cloud Deployment Details
+
+- Hosting Platform: Render
+- Framework: Flask
+- Python Version: 3.11.9
+- Speech Recognition: Faster-Whisper
+- Cloud Model: Tiny
+- Compute: Free instance (0.1 CPU, 512 MB RAM)
+- Database: SQLite
+
+### Deployment Testing
+
+The deployed application was tested successfully for:
+
+- English speech transcription
+- Hindi-English mixed speech transcription
+- Automatic language detection
+- Transcription history
+- Creating new transcriptions
+- Editing existing transcriptions
+- Deleting transcriptions
+
+**Deployment Note:** The Render Free instance uses temporary filesystem storage. SQLite records may be lost when the service restarts or redeploys.
