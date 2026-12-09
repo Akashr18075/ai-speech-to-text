@@ -1,0 +1,20 @@
+
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+venv311/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# System files
+.DS_Store

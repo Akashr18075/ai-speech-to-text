@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VocalNote — Speech to Text</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">V</span><span>VocalNote</span></div>
+      <p class="side-label">WORKSPACE</p>
+      <a class="nav-link active" href="#recorder"> <span>◉</span> Live transcription</a>
+      <a class="nav-link" href="#history"><span>▤</span> History</a>
+      <div class="sidebar-note">
+        <div class="note-icon">✦</div>
+        <strong>Your words, saved.</strong>
+        <p>Capture ideas and conversations in seconds.</p>
+      </div>
+      <div class="side-footer">Procucev AI Tech Assignment</div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h1>Speech to Text</h1>
+        </div>
+        <div class="user-chip"><span class="avatar">A</span><span>My workspace</span></div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <h2>Turn your voice into text.</h2>
+          <p>Speak naturally in Hindi, English, or a mix of both.</p>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span> Speech engine ready</div>
+      </section>
+
+      <section class="workspace-grid" id="recorder">
+        <div class="panel recorder-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">LIVE CAPTURE</p><h3>Start a transcription</h3></div>
+            <span class="live-tag" id="recordingTag">READY</span>
+          </div>
+          <div class="mic-stage">
+            <div class="mic-halo" id="micHalo"><div class="mic-circle">🎙</div></div>
+            <p class="mic-title" id="recordingStatus">Ready when you are</p>
+            <p class="mic-subtitle" id="recordingHint">Press the button and start speaking.</p>
+            <button class="record-button" id="recordButton"><span class="record-icon">●</span> Start recording</button>
+            <p class="small-muted">Allow microphone access when your browser asks.</p>
+          </div>
+          <div class="transcript-header"><strong>Live transcript</strong><span id="languageLabel">Language: auto-detect</span></div>
+          <div class="transcript-box" id="liveTranscript" aria-live="polite">
+            <span class="placeholder">Your spoken words will appear here…</span>
+          </div>
+          <div class="transcript-actions">
+            <button class="button button-light" id="clearButton" disabled>Clear</button>
+            <button class="button button-primary" id="saveButton" disabled>Save transcription</button>
+          </div>
+          <p class="feedback" id="feedback" role="status"></p>
+        </div>
+
+        <div class="panel tips-panel">
+          <p class="eyebrow">QUICK GUIDE</p>
+          <h3>How it works</h3>
+          <div class="guide-step"><span>1</span><div><strong>Start recording</strong><p>Give your browser permission to use the microphone.</p></div></div>
+          <div class="guide-step"><span>2</span><div><strong>Speak naturally</strong><p>Use Hindi, English, or switch between both languages.</p></div></div>
+          <div class="guide-step"><span>3</span><div><strong>Save your text</strong><p>Your completed transcription is stored in your history.</p></div></div>
+          <div class="language-card"><span>✦</span><div><strong>Multilingual recognition</strong><p>Language detection is automatic. Results depend on audio quality and model performance.</p></div></div>
+        </div>
+      </section>
+
+      <section class="panel history-panel" id="history">
+        <div class="history-heading">
+          <div><p class="eyebrow">YOUR LIBRARY</p><h3>Transcription history</h3><p class="history-subtitle">Review and manage your saved recordings.</p></div>
+          <div class="history-tools"><input id="searchInput" type="search" placeholder="Search transcriptions…"><button class="button button-light" id="refreshButton">↻ Refresh</button></div>
+        </div>
+        <div id="historyList" class="history-list"><div class="empty-state">Loading your transcription history…</div></div>
+      </section>
+      <footer>VocalNote · Built for the Procucev AI Tech Hiring Assignment</footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="editModal">
+    <div class="modal">
+      <div class="modal-heading"><div><p class="eyebrow">EDIT RECORD</p><h3>Update transcription</h3></div><button class="icon-button" id="closeModal" aria-label="Close">×</button></div>
+      <label for="editTitle">Title</label><input id="editTitle" type="text">
+      <label for="editContent">Transcription</label><textarea id="editContent" rows="7"></textarea>
+      <div class="modal-actions"><button class="button button-light" id="cancelEdit">Cancel</button><button class="button button-primary" id="updateButton">Save changes</button></div>
+      <p class="feedback" id="editFeedback"></p>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
